@@ -176,9 +176,6 @@ export default function App() {
                       <h1 className="text-2xl font-bold">
                         Welcome, {user.full_name}
                       </h1>
-                      <p className="mt-0.5 text-sm text-blue-200">
-                        Manage vehicles, test-drive leads, financing quotes, and OR/CR transfers in one place.
-                      </p>
                     </div>
                   </div>
                   <button
@@ -292,9 +289,6 @@ export default function App() {
                       <h2 className="text-base font-bold text-slate-900">
                         Recent Test Drives &amp; Leads
                       </h2>
-                      <p className="text-xs text-slate-500">
-                        Automatically updates whenever a new test drive is scheduled.
-                      </p>
                     </div>
                     <button
                       type="button"
@@ -358,9 +352,6 @@ export default function App() {
                       <h2 className="text-base font-bold text-slate-900">
                         Sold Vehicles
                       </h2>
-                      <p className="text-xs text-slate-500">
-                        Automatically updates whenever a buyer completes a purchase.
-                      </p>
                     </div>
                     <button
                       type="button"

@@ -200,9 +200,6 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
         <h2 className="text-2xl font-bold text-slate-900">
           Financing Quotations &amp; OR/CR Transfer Tracking
         </h2>
-        <p className="text-sm text-slate-500">
-          Generate itemized Cash or Installment payment computations and monitor LTO OR/CR transfer progress.
-        </p>
       </div>
 
       {feedback && (

@@ -142,9 +142,6 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Vehicle Inventory</h2>
-          <p className="text-sm text-slate-500">
-            Track pre-owned units with chassis/engine numbers, mileage, LTO registration, and asking prices.
-          </p>
         </div>
         <button
           type="button"

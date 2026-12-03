@@ -56,9 +56,6 @@ export default function SecurityAudit() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Security &amp; Audit Center</h2>
-        <p className="text-sm text-slate-500">
-          Approve pending staff registrations, manage roles, and monitor the real-time security audit trail.
-        </p>
       </div>
 
       {feedback && (

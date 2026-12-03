@@ -93,9 +93,6 @@ export default function TestDrivePipeline({ testDrives, vehicles, user, onRefres
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Test Drives &amp; Lead Progression</h2>
-        <p className="text-sm text-slate-500">
-          Enter a customer for a test drive and track their progression through the pipeline.
-        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4">
