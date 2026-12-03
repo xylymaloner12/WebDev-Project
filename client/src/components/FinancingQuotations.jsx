@@ -219,7 +219,7 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">
+        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
           Financing Quotations &amp; OR/CR Transfer Tracking
         </h2>
       </div>
@@ -234,7 +234,7 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
 
         <form
           onSubmit={handleSubmit}
-          className="grid gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2 lg:col-span-2"
+          className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 sm:gap-4 sm:p-6 lg:col-span-2"
         >
           <h3 className="text-lg font-semibold text-slate-900 sm:col-span-2">
             Create Itemized Quotation
@@ -245,7 +245,7 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
             value={form.vehicle_id}
             onChange={handleChange}
             required
-            className="rounded-lg border border-slate-300 p-2.5 text-sm sm:col-span-2"
+            className="w-full min-w-0 rounded-lg border border-slate-300 p-2.5 text-sm sm:col-span-2"
           >
             <option value="">Select Vehicle...</option>
             {vehicles
@@ -263,14 +263,14 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
             onChange={handleChange}
             placeholder="Buyer Full Name"
             required
-            className="rounded-lg border border-slate-300 p-2.5 text-sm"
+            className="w-full min-w-0 rounded-lg border border-slate-300 p-2.5 text-sm"
           />
           <input
             name="customer_phone"
             value={form.customer_phone}
             onChange={handleChange}
             placeholder="Buyer Phone"
-            className="rounded-lg border border-slate-300 p-2.5 text-sm"
+            className="w-full min-w-0 rounded-lg border border-slate-300 p-2.5 text-sm"
           />
 
           <div>
@@ -426,28 +426,28 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+          <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
             <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
               <input
                 type="checkbox"
                 name="mark_as_sold"
                 checked={form.mark_as_sold}
                 onChange={handleChange}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600"
               />
-              Buyer is purchasing now (automatically mark car as Sold)
+              <span>Buyer is purchasing now (automatically mark car as Sold)</span>
             </label>
             <button
               type="submit"
               disabled={saving || !selectedVehicle}
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="w-full rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
             >
               {saving ? "Generating..." : form.mark_as_sold ? "Complete Sale & Save" : "Save Quotation"}
             </button>
           </div>
         </form>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-900 p-6 text-white shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-slate-900 p-4 text-white shadow-sm sm:p-6">
           <h3 className="text-lg font-semibold">Itemized Computation</h3>
           <p className="mt-1 text-xs text-slate-400">
             {selectedVehicle
@@ -517,7 +517,107 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      {/* Mobile card list */}
+      <div className="space-y-3 md:hidden">
+        {quotations.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
+            No quotations generated yet.
+          </div>
+        ) : (
+          quotations.map((q) => (
+            <div
+              key={q.id}
+              className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-mono text-xs font-semibold text-blue-700">
+                    {q.quotation_code}
+                  </div>
+                  <div className="mt-0.5 font-semibold text-slate-900">{q.customer_name}</div>
+                  <div className="text-xs text-slate-500">
+                    {q.year} {q.make} {q.model} ({q.plate_number})
+                  </div>
+                </div>
+                {q.vehicle_status === "Sold" && (
+                  <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    Sold
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-2.5 rounded-lg bg-slate-50 p-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500">
+                    {q.payment_type} • {q.payment_method || "Cash"}
+                  </span>
+                  <span className="font-bold text-slate-900">{peso(q.total_payable)}</span>
+                </div>
+                <div className="mt-1 text-slate-600">
+                  {q.payment_type === "Installment"
+                    ? `${peso(q.monthly_amortization)}/mo × ${q.term_months} mos`
+                    : "Cash Settlement"}
+                </div>
+              </div>
+
+              <div className="mt-3 space-y-2">
+                <select
+                  value={q.or_cr_status}
+                  onChange={(e) => handleUpdateOrCr(q, e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium"
+                >
+                  {OR_CR_STAGES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex items-center justify-between text-xs text-slate-500">
+                  <span>OR/CR: {q.or_number || q.cr_number || "Not set"}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleEditOrCrNumber(q)}
+                    className="font-medium text-blue-600 hover:underline"
+                  >
+                    Edit #
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                {q.vehicle_status !== "Sold" && (
+                  <button
+                    type="button"
+                    onClick={() => handleMarkSold(q)}
+                    className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    Mark Sold
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedQuote(q)}
+                  className="flex-1 rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-900"
+                >
+                  Print View
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(q.id)}
+                    className="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
@@ -627,8 +727,8 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
 
       {selectedQuote &&
         createPortal(
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/60 p-4 print:static print:block print:bg-white print:p-0">
-            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl print:max-w-none print:rounded-none print:shadow-none">
+          <div className="fixed inset-0 z-[9999] flex items-end justify-center overflow-y-auto bg-black/60 p-2 sm:items-center sm:p-4 print:static print:block print:bg-white print:p-0">
+            <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6 print:max-h-none print:max-w-none print:overflow-visible print:rounded-none print:shadow-none">
               <div className="flex items-start justify-between border-b pb-4">
                 <div>
                   <h3 className="text-xl font-bold text-slate-900">AutoVault Quotation</h3>

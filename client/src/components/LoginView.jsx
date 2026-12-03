@@ -63,12 +63,12 @@ export default function LoginView({ onLoginSuccess }) {
 
   return (
     <div
-      className="relative flex min-h-screen items-center justify-center bg-slate-950 bg-cover bg-center p-6"
+      className="relative flex min-h-screen items-center justify-center bg-slate-950 bg-cover bg-center p-3 sm:p-6"
       style={{ backgroundImage: "url('/AV%20BG.jpg')" }}
     >
       <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]" />
 
-      <div className="relative z-10 w-full max-w-md rounded-3xl border border-white/20 bg-white/95 p-8 shadow-2xl backdrop-blur-md">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/20 bg-white/95 p-5 shadow-2xl backdrop-blur-md sm:rounded-3xl sm:p-8">
         <div className="mb-5 flex flex-col items-center text-center">
           <div className="mb-3 h-16 w-16 overflow-hidden rounded-2xl bg-white shadow-lg">
             <img

@@ -139,14 +139,14 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Vehicle Inventory</h2>
+          <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Vehicle Inventory</h2>
         </div>
         <button
           type="button"
           onClick={startCreate}
-          className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+          className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto"
         >
           + Add Vehicle
         </button>
@@ -161,7 +161,7 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="grid gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-3"
+          className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-4 sm:p-6 md:grid-cols-3"
         >
           <div className="flex items-center justify-between md:col-span-3">
             <h3 className="text-lg font-semibold text-slate-900">
@@ -326,18 +326,18 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
             className="rounded-lg border border-slate-300 p-2.5 text-sm"
           />
 
-          <div className="flex justify-end gap-2 md:col-span-3">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end md:col-span-3">
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:w-auto"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="w-full rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
             >
               {saving ? "Saving..." : editingId !== null ? "Update Vehicle" : "Save Vehicle"}
             </button>
@@ -345,18 +345,18 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
         </form>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:gap-3">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search make, model, plate, chassis, or engine no..."
-          className="w-full max-w-md rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm"
+          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm sm:max-w-md"
         />
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto"
         >
           <option value="ALL">All Statuses</option>
           {STATUS_OPTIONS.map((s) => (
@@ -367,7 +367,87 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      {/* Mobile card list */}
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
+            No vehicles match your filter.
+          </div>
+        ) : (
+          filtered.map((v) => (
+            <div
+              key={v.id}
+              className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-900">
+                    {v.year} {v.make} {v.model}
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    {v.color} • <span className="font-mono font-semibold text-slate-700">{v.plate_number}</span>
+                  </div>
+                </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${badgeColor(v.status)}`}>
+                  {v.status}
+                </span>
+              </div>
+
+              <div className="mt-3 text-lg font-bold text-blue-700">
+                ₱{Number(v.asking_price).toLocaleString("en-PH", { minimumFractionDigits: 2 })}
+              </div>
+
+              <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
+                <div>
+                  <span className="text-slate-400">Mileage:</span>{" "}
+                  <span className="font-medium text-slate-800">{Number(v.mileage).toLocaleString()} km</span>
+                </div>
+                <div>
+                  <span className="text-slate-400">Spec:</span>{" "}
+                  <span className="font-medium text-slate-800">{v.transmission} • {v.fuel_type}</span>
+                </div>
+                <div className="col-span-2 truncate font-mono">
+                  <span className="font-sans text-slate-400">VIN:</span> {v.chassis_number}
+                </div>
+                <div className="col-span-2">
+                  <span className="inline-block rounded bg-slate-200/70 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                    {v.lto_status}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setViewingVehicle(v)}
+                  className="flex-1 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startEdit(v)}
+                  className="flex-1 rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-600"
+                >
+                  Edit
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(v)}
+                    className="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
@@ -456,11 +536,11 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
 
       {viewingVehicle &&
         createPortal(
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
-              <div>
-                <h3 className="text-xl font-bold text-slate-900">
+          <div className="fixed inset-0 z-[9999] flex items-end justify-center overflow-y-auto bg-black/60 p-2 sm:items-center sm:p-4">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-4">
+              <div className="min-w-0">
+                <h3 className="text-lg font-bold text-slate-900 sm:text-xl">
                   {viewingVehicle.year} {viewingVehicle.make} {viewingVehicle.model}
                 </h3>
                 <p className="mt-0.5 text-sm text-slate-500">
@@ -468,7 +548,7 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
                 </p>
               </div>
               <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeColor(
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${badgeColor(
                   viewingVehicle.status
                 )}`}
               >
@@ -476,12 +556,12 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
               </span>
             </div>
 
-            <div className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 text-sm sm:mt-5 sm:grid-cols-2 sm:gap-4">
               <div className="rounded-xl bg-slate-50 p-3.5">
                 <div className="text-xs font-semibold uppercase text-slate-400">
                   Chassis / VIN Number
                 </div>
-                <div className="mt-1 font-mono font-semibold text-slate-900">
+                <div className="mt-1 break-all font-mono font-semibold text-slate-900">
                   {viewingVehicle.chassis_number}
                 </div>
               </div>
@@ -490,7 +570,7 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
                 <div className="text-xs font-semibold uppercase text-slate-400">
                   Engine Number
                 </div>
-                <div className="mt-1 font-mono font-semibold text-slate-900">
+                <div className="mt-1 break-all font-mono font-semibold text-slate-900">
                   {viewingVehicle.engine_number}
                 </div>
               </div>
