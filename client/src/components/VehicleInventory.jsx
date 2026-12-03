@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import api from "../services/api";
 
 const LTO_OPTIONS = [
@@ -456,8 +457,9 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
         </table>
       </div>
 
-      {viewingVehicle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      {viewingVehicle &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between border-b border-slate-200 pb-4">
               <div>
@@ -570,7 +572,8 @@ export default function VehicleInventory({ vehicles, user, onRefresh }) {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

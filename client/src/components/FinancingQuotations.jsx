@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import api from "../services/api";
 
 const OR_CR_STAGES = [
@@ -48,6 +49,15 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [selectedQuote, setSelectedQuote] = useState(null);
+
+  useEffect(() => {
+    if (selectedQuote) {
+      document.body.classList.add("printing-quote");
+    } else {
+      document.body.classList.remove("printing-quote");
+    }
+    return () => document.body.classList.remove("printing-quote");
+  }, [selectedQuote]);
 
   const isAdmin = user.role === "admin";
   const selectedVehicle = vehicles.find((v) => String(v.id) === String(form.vehicle_id));
@@ -589,96 +599,98 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
         </table>
       </div>
 
-      {selectedQuote && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b pb-4">
-              <div>
-                <h3 className="text-xl font-bold text-slate-900">AutoVault Quotation</h3>
-                <p className="text-xs text-slate-500">
-                  Reference: {selectedQuote.quotation_code} • Prepared by {selectedQuote.created_by}
+      {selectedQuote &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/60 p-4 print:static print:block print:bg-white print:p-0">
+            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl print:max-w-none print:rounded-none print:shadow-none">
+              <div className="flex items-start justify-between border-b pb-4">
+                <div>
+                  <h3 className="text-xl font-bold text-slate-900">AutoVault Quotation</h3>
+                  <p className="text-xs text-slate-500">
+                    Reference: {selectedQuote.quotation_code} • Prepared by {selectedQuote.created_by}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedQuote(null)}
+                  className="text-sm text-slate-500 hover:text-slate-800 print:hidden"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-2 text-sm">
+                <p>
+                  <strong>Buyer:</strong> {selectedQuote.customer_name}{" "}
+                  {selectedQuote.customer_phone ? `(${selectedQuote.customer_phone})` : ""}
+                </p>
+                <p>
+                  <strong>Payment:</strong> {selectedQuote.payment_type} via{" "}
+                  {selectedQuote.payment_method || "Cash"}
+                </p>
+                <p>
+                  <strong>Vehicle:</strong> {selectedQuote.year} {selectedQuote.make}{" "}
+                  {selectedQuote.model} • Plate {selectedQuote.plate_number}
+                </p>
+                <p>
+                  <strong>Chassis / Engine:</strong> {selectedQuote.chassis_number} /{" "}
+                  {selectedQuote.engine_number}
+                </p>
+                <hr className="my-3" />
+                <div className="flex justify-between">
+                  <span>Vehicle Price</span>
+                  <span>{peso(selectedQuote.vehicle_price)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Discount</span>
+                  <span>- {peso(selectedQuote.discount_amount)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>LTO Transfer Fee</span>
+                  <span>{peso(selectedQuote.lto_transfer_fee)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Comprehensive Insurance</span>
+                  <span>{peso(selectedQuote.insurance_fee)}</span>
+                </div>
+                {selectedQuote.payment_type === "Installment" && (
+                  <>
+                    <div className="flex justify-between">
+                      <span>Chattel Mortgage Fee</span>
+                      <span>{peso(selectedQuote.chattel_fee)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Downpayment</span>
+                      <span>{peso(selectedQuote.downpayment_amount)}</span>
+                    </div>
+                    <div className="flex justify-between font-semibold">
+                      <span>Monthly Amortization ({selectedQuote.term_months} mos)</span>
+                      <span>{peso(selectedQuote.monthly_amortization)} / mo</span>
+                    </div>
+                  </>
+                )}
+                <div className="flex justify-between border-t pt-2 text-base font-bold">
+                  <span>Total Payable</span>
+                  <span>{peso(selectedQuote.total_payable)}</span>
+                </div>
+                <p className="pt-2 text-xs text-slate-500">
+                  OR/CR Transfer Status: <strong>{selectedQuote.or_cr_status}</strong>
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedQuote(null)}
-                className="text-sm text-slate-500 hover:text-slate-800"
-              >
-                Close
-              </button>
-            </div>
 
-            <div className="mt-4 space-y-2 text-sm">
-              <p>
-                <strong>Buyer:</strong> {selectedQuote.customer_name}{" "}
-                {selectedQuote.customer_phone ? `(${selectedQuote.customer_phone})` : ""}
-              </p>
-              <p>
-                <strong>Payment:</strong> {selectedQuote.payment_type} via{" "}
-                {selectedQuote.payment_method || "Cash"}
-              </p>
-              <p>
-                <strong>Vehicle:</strong> {selectedQuote.year} {selectedQuote.make}{" "}
-                {selectedQuote.model} • Plate {selectedQuote.plate_number}
-              </p>
-              <p>
-                <strong>Chassis / Engine:</strong> {selectedQuote.chassis_number} /{" "}
-                {selectedQuote.engine_number}
-              </p>
-              <hr className="my-3" />
-              <div className="flex justify-between">
-                <span>Vehicle Price</span>
-                <span>{peso(selectedQuote.vehicle_price)}</span>
+              <div className="mt-6 flex justify-end gap-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  Print / Save PDF
+                </button>
               </div>
-              <div className="flex justify-between">
-                <span>Discount</span>
-                <span>- {peso(selectedQuote.discount_amount)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>LTO Transfer Fee</span>
-                <span>{peso(selectedQuote.lto_transfer_fee)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Comprehensive Insurance</span>
-                <span>{peso(selectedQuote.insurance_fee)}</span>
-              </div>
-              {selectedQuote.payment_type === "Installment" && (
-                <>
-                  <div className="flex justify-between">
-                    <span>Chattel Mortgage Fee</span>
-                    <span>{peso(selectedQuote.chattel_fee)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Downpayment</span>
-                    <span>{peso(selectedQuote.downpayment_amount)}</span>
-                  </div>
-                  <div className="flex justify-between font-semibold">
-                    <span>Monthly Amortization ({selectedQuote.term_months} mos)</span>
-                    <span>{peso(selectedQuote.monthly_amortization)} / mo</span>
-                  </div>
-                </>
-              )}
-              <div className="flex justify-between border-t pt-2 text-base font-bold">
-                <span>Total Payable</span>
-                <span>{peso(selectedQuote.total_payable)}</span>
-              </div>
-              <p className="pt-2 text-xs text-slate-500">
-                OR/CR Transfer Status: <strong>{selectedQuote.or_cr_status}</strong>
-              </p>
             </div>
-
-            <div className="mt-6 flex justify-end gap-2 print:hidden">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-              >
-                Print / Save PDF
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@media print {
+  body.printing-quote #root {
+    display: none !important;
+  }
+}
