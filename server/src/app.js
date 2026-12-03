@@ -11,10 +11,16 @@ const quotationRoutes = require("./routes/quotations");
 
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : [])
+];
+
 app.use(securityHeaders);
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"]
+    origin: allowedOrigins
   })
 );
 app.use(express.json({ limit: "1mb" }));
