@@ -169,6 +169,28 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
     }
   }
 
+  async function handleEditOrCrNumber(q) {
+    const current = q.or_number || q.cr_number || "";
+    const nextNum = window.prompt(
+      `Enter OR / CR Number for ${q.quotation_code}:`,
+      current
+    );
+    if (nextNum === null) return;
+    try {
+      setFeedback("");
+      await api.patch(`/quotations/${q.id}/or-cr`, {
+        or_cr_status: q.or_cr_status,
+        or_number: nextNum.trim(),
+        cr_number: "",
+        transfer_notes: q.transfer_notes || ""
+      });
+      setFeedback(`Updated OR/CR number for ${q.quotation_code}.`);
+      await onRefresh();
+    } catch (err) {
+      setFeedback(err.response?.data?.message || "Failed to update OR/CR number.");
+    }
+  }
+
   async function handleMarkSold(q) {
     if (!window.confirm(`Mark ${q.year} ${q.make} ${q.model} as SOLD to ${q.customer_name}?`)) {
       return;
@@ -226,11 +248,13 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
             className="rounded-lg border border-slate-300 p-2.5 text-sm sm:col-span-2"
           >
             <option value="">Select Vehicle...</option>
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.year} {v.make} {v.model} ({v.plate_number}) — {peso(v.asking_price)}
-              </option>
-            ))}
+            {vehicles
+              .filter((v) => v.status !== "Sold")
+              .map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.year} {v.make} {v.model} ({v.plate_number}) — {peso(v.asking_price)}
+                </option>
+              ))}
           </select>
 
           <input
@@ -550,11 +574,16 @@ export default function FinancingQuotations({ quotations, vehicles, user, onRefr
                         </option>
                       ))}
                     </select>
-                    {(q.or_number || q.cr_number) && (
-                      <div className="mt-1 text-[11px] text-slate-500">
-                        OR/CR: {q.or_number || q.cr_number}
-                      </div>
-                    )}
+                    <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-500">
+                      <span>OR/CR: {q.or_number || q.cr_number || "Not set"}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleEditOrCrNumber(q)}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
+                        Edit #
+                      </button>
+                    </div>
                   </td>
                   <td className="p-3.5 text-right">
                     <div className="flex justify-end gap-2">

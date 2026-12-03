@@ -70,11 +70,13 @@ export default function LoginView({ onLoginSuccess }) {
 
       <div className="relative z-10 w-full max-w-md rounded-3xl border border-white/20 bg-white/95 p-8 shadow-2xl backdrop-blur-md">
         <div className="mb-5 flex flex-col items-center text-center">
-          <img
-            src="/AV.jpg"
-            alt="AutoVault AV Logo"
-            className="mb-3 h-16 w-16 rounded-2xl object-cover shadow-lg"
-          />
+          <div className="mb-3 h-16 w-16 overflow-hidden rounded-2xl bg-white shadow-lg">
+            <img
+              src="/AV.jpg"
+              alt="AutoVault AV Logo"
+              className="h-full w-full scale-[1.8] object-cover"
+            />
+          </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">AutoVault</h1>
           <p className="mt-1 text-sm text-slate-600">
             Pre-Owned Vehicle Dealership &amp; Financing System

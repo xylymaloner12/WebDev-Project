@@ -137,11 +137,13 @@ export default function TestDrivePipeline({ testDrives, vehicles, user, onRefres
           className="rounded-lg border border-slate-300 p-2.5 text-sm"
         >
           <option value="">Select Car...</option>
-          {vehicles.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.year} {v.make} {v.model} ({v.plate_number}) — {v.status}
-            </option>
-          ))}
+          {vehicles
+            .filter((v) => v.status !== "Sold")
+            .map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.year} {v.make} {v.model} ({v.plate_number}) — {v.status}
+              </option>
+            ))}
         </select>
 
         <input

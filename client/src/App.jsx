@@ -104,11 +104,13 @@ export default function App() {
               onClick={() => setActiveTab("dashboard")}
               className="flex items-center gap-3 text-left"
             >
-              <img
-                src="/AV.jpg"
-                alt="AV Logo"
-                className="h-10 w-10 rounded-xl object-cover shadow"
-              />
+              <div className="h-10 w-10 overflow-hidden rounded-xl bg-white shadow">
+                <img
+                  src="/AV.jpg"
+                  alt="AV Logo"
+                  className="h-full w-full scale-[1.8] object-cover"
+                />
+              </div>
               <div>
                 <div className="text-lg font-bold leading-tight text-white">AutoVault</div>
                 <div className="text-xs text-slate-300">Showroom &amp; Financing</div>
@@ -167,11 +169,13 @@ export default function App() {
 
                 <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-950 p-6 text-white shadow-md">
                   <div className="flex items-center gap-4">
-                    <img
-                      src="/AV.jpg"
-                      alt="AV Logo"
-                      className="h-14 w-14 rounded-2xl border border-white/20 shadow"
-                    />
+                    <div className="h-14 w-14 overflow-hidden rounded-2xl border border-white/20 bg-white shadow">
+                      <img
+                        src="/AV.jpg"
+                        alt="AV Logo"
+                        className="h-full w-full scale-[1.8] object-cover"
+                      />
+                    </div>
                     <div>
                       <h1 className="text-2xl font-bold">
                         Welcome, {user.full_name}
